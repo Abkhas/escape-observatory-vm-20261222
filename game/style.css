@@ -1,0 +1,6 @@
+/* style.css — one centered 1024x640 stage, deep-night page around it. */
+html, body { margin: 0; padding: 0; background: #0a1020; min-height: 100%; }
+body { display: flex; align-items: center; justify-content: center; }
+#stage { width: min(1024px, 100vw); }
+#room { display: block; width: 100%; height: auto; background: #101c3d; }
+#fallback { color: #8a94ad; font: 13px Verdana, sans-serif; text-align: center; margin: 6px 12px; }
