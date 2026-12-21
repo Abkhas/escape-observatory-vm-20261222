@@ -53,10 +53,10 @@ const state = () => page.evaluate(() => {
   return { stage: g.stage, lamp: g.lamp, cabinet: g.cabinetOpen, dial: g.dial,
            rimSent: g.rimSent, outside: g.hasOutsideKey, grade: g.grade, alarms: g.alarms };
 });
-await page.mouse.click(180, 560);            // SIGNAL HER card
+await page.mouse.click(180, 558);            // SIGNAL HER card
 console.log('after signal-her click', await state());
-// keypad grid: x130 y370 cell30 gap5 -> digit centers
-const digitXY = { 4: [145, 420], 3: [215, 385], 1: [145, 385] };
+// keypad grid: x120 y372 cell34 gap5 -> digit centers
+const digitXY = { 4: [137, 428], 3: [215, 389], 1: [137, 389] };
 for (const d of [4, 3, 1]) await page.mouse.click(...digitXY[d]);
 await page.keyboard.press('Enter');
 console.log('after keypad 431 clicks', await state());

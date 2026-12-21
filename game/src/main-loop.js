@@ -10,7 +10,7 @@ const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
 
 let game = createObservatory();
-const view = { hover: null, alarm: false };
+const view = { hover: null, alarm: false, chain: true };
 let animT = 2.4; // a lively pose from the first frame
 
 // Maker screenshot staging: real states reached by real rules, frozen clock.
@@ -98,7 +98,12 @@ window.addEventListener('keydown', (ev) => {
 });
 
 let last = performance.now();
+let lastMessage = game.message;
+let messageAt = -10000;
 function frame(now) {
+  // feedback message holds the footer line 5s, then the chain returns
+  if (game.message !== lastMessage) { lastMessage = game.message; messageAt = now; }
+  view.chain = shot ? true : now - messageAt > 5000;
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   animT += dt;

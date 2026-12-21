@@ -12,10 +12,9 @@ function rr(ctx, x, y, w, h, r) {
 }
 
 function drawLampPips(ctx, s, x, y) {
-  ctx.fillStyle = '#cfe0ff'; ctx.font = 'bold 13px Verdana, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('SIGNAL LAMP', x, y + 12);
+  ctx.textAlign = 'left';
   for (let i = 0; i < LAMP_MAX; i++) {
-    const cx = x + 14 + i * 30, cy = y + 32;
+    const cx = x + 16 + i * 36, cy = y + 26;
     const lit = i < s.lamp;
     if (lit) {
       const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 22);
@@ -23,12 +22,12 @@ function drawLampPips(ctx, s, x, y) {
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill();
     }
     ctx.fillStyle = lit ? '#ffd66e' : '#39415c';
-    ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#c8a24e'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.stroke();
   }
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px Verdana, sans-serif';
-  ctx.fillText(`x${s.lamp}`, x + 104, y + 38);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px Verdana, sans-serif';
+  ctx.fillText(`x${s.lamp}`, x + 122, y + 34);
 }
 
 function drawOneDial(ctx, cx, cy, r, notch, label, sub, color, answered) {
@@ -58,18 +57,16 @@ function drawOneDial(ctx, cx, cy, r, notch, label, sub, color, answered) {
   ctx.beginPath(); ctx.moveTo(cx, cy);
   ctx.lineTo(cx + Math.cos(a) * r * 0.58, cy + Math.sin(a) * r * 0.58); ctx.stroke();
   ctx.fillStyle = '#26314d'; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.font = 'bold 14px Verdana, sans-serif';
-  if (label.includes('YOUR')) {
-    // label rides the pedestal front: AZ plaque and astronomer own the top
-    ctx.fillStyle = '#141a2b'; rr(ctx, cx - 78, cy + r + 12, 156, 24, 8); ctx.fill();
-    ctx.strokeStyle = color; ctx.lineWidth = 2; rr(ctx, cx - 78, cy + r + 12, 156, 24, 8); ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.fillText(`${label} · ${sub}`, cx, cy + r + 29);
+  ctx.font = 'bold 17px Verdana, sans-serif';
+  if (label.includes('DIALS')) {
+    // lock-state tab above the dial, same shape as tabs 1 and 3
+    const w = ctx.measureText(label).width + 26;
+    ctx.fillStyle = color; rr(ctx, cx - w / 2, cy - r - 42, w, 30, 15); ctx.fill();
+    ctx.fillStyle = '#141a2b';
+    ctx.fillText(label, cx, cy - r - 21);
   } else {
     ctx.fillStyle = color;
-    ctx.fillText(label, cx, cy - r - 10);
-    ctx.fillStyle = '#e8eefc'; ctx.font = 'bold 13px Verdana, sans-serif';
-    ctx.fillText(sub, cx, cy + r + 26);
+    ctx.fillText(label, cx, cy - r - 14);
   }
   if (answered) {
     ctx.fillStyle = '#7dffb0'; ctx.font = 'bold 20px Verdana, sans-serif';
@@ -84,13 +81,11 @@ function drawTwinDials(ctx, s, t, layout) {
   ctx.fillStyle = '#c8a24e'; rr(ctx, y.x - 24, y.y + 72, 48, 10, 4); ctx.fill();
   const matched = s.domeTurned;
   drawOneDial(ctx, y.x, y.y, y.r, s.dial,
-    matched ? '2 YOUR DIAL ✓' : '2 YOUR DIAL',
-    s.stage === 'rim' ? `signal ${s.rimSent + 1}/3` : `← → to AZ ${TELESCOPE_AZ}`,
-    '#f2c14e', matched);
+    matched ? '2 DIALS ✓' : `2 DIALS → AZ ${TELESCOPE_AZ}`,
+    '', '#f2c14e', matched);
   drawOneDial(ctx, h.x, h.y, h.r, s.herDial === null ? s.dial : s.herDial,
     matched ? 'HER DIAL ✓' : 'HER DIAL',
-    matched ? `matched ${TELESCOPE_AZ}` : 'she copies you',
-    '#7dffb0', matched);
+    '', '#7dffb0', matched);
   // signal beam between the dials when a flash is in flight
   if (s.flash > 0.05) {
     ctx.strokeStyle = `rgba(255,214,110,${s.flash})`;
@@ -116,17 +111,11 @@ function drawDecisionCards(ctx, s, layout) {
     rr(ctx, cx, y, w, h, 12); ctx.stroke();
     ctx.textAlign = 'left';
     ctx.fillStyle = live ? '#ffffff' : '#8a94ad';
-    ctx.font = 'bold 21px Verdana, sans-serif';
-    ctx.fillText(card.title, cx + 16, y + 27);
+    ctx.font = 'bold 25px Verdana, sans-serif';
+    ctx.fillText(card.title, cx + 18, y + 30);
     ctx.fillStyle = live ? '#ffd66e' : '#6a748c';
-    ctx.font = 'bold 16px Verdana, sans-serif';
-    ctx.fillText(card.price, cx + 16, y + 50);
-    ctx.fillStyle = live ? '#cfe0ff' : '#6a748c';
-    ctx.font = 'bold 14px Verdana, sans-serif'; ctx.textAlign = 'right';
-    ctx.fillText(card.note, cx + w - 14, y + 50);
-    ctx.fillStyle = live ? '#ffd66e' : '#4a5570';
-    ctx.font = 'bold 13px Verdana, sans-serif';
-    ctx.fillText('click', cx + w - 14, y + 24);
+    ctx.font = 'bold 21px Verdana, sans-serif';
+    ctx.fillText(card.price, cx + 18, y + 56);
     if (i === 0 && live && s.stage === 'chart') {
       ctx.strokeStyle = 'rgba(255,214,110,0.9)'; ctx.lineWidth = 4;
       rr(ctx, cx - 4, y - 4, w + 8, h + 8, 14); ctx.stroke();
@@ -150,24 +139,19 @@ function drawInventoryBand(ctx, s) {
   const y = 598, h = 36;
   ctx.fillStyle = 'rgba(10,16,34,0.92)'; rr(ctx, 22, y, 980, h, 9); ctx.fill();
   ctx.strokeStyle = '#4a5a7d'; ctx.lineWidth = 2; rr(ctx, 22, y, 980, h, 9); ctx.stroke();
-  ctx.fillStyle = '#9fc6dd'; ctx.font = 'bold 14px Verdana, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('INVENTORY', 36, y + 23);
+  ctx.textAlign = 'left';
   const items = inventoryOf(s);
-  let x = 140;
+  let x = 30;
   for (const item of items) {
-    ctx.font = 'bold 15px Verdana, sans-serif';
-    const w = ctx.measureText(item.label).width + 48;
+    ctx.font = 'bold 17px Verdana, sans-serif';
+    const w = ctx.measureText(item.label).width + 52;
     ctx.fillStyle = '#1c2745'; rr(ctx, x, y + 5, w, h - 10, 7); ctx.fill();
     ctx.strokeStyle = ICON_COLORS[item.icon] || '#8fa5cc'; ctx.lineWidth = 2;
     rr(ctx, x, y + 5, w, h - 10, 7); ctx.stroke();
     ctx.save(); ctx.translate(x + 19, y + h / 2); ctx.scale(1.25, 1.25); ctx.translate(-(x + 19), -(y + h / 2));
     drawItemIcon(ctx, item.icon, x + 19, y + h / 2); ctx.restore();
-    ctx.fillStyle = '#f4e6c4'; ctx.fillText(item.label, x + 38, y + 24);
+    ctx.fillStyle = '#f4e6c4'; ctx.fillText(item.label, x + 40, y + 24);
     x += w + 9;
-  }
-  if (items.length <= 4) {
-    ctx.fillStyle = '#8a94ad'; ctx.font = 'bold 12px Verdana, sans-serif'; ctx.textAlign = 'right';
-    ctx.fillText('digits keypad · ←→ dial · S signal · C crank · H hint · R restart', 990, y + 23);
   }
 }
 

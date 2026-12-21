@@ -6,19 +6,19 @@
 
 
 const LAYOUT = {
-  chart: { x: 22, y: 92, w: 222, h: 198 },
-  cabinet: { x: 22, y: 304, w: 222, h: 182 },
-  keypadGrid: { x: 130, y: 370, cell: 30, gap: 5 },
+  chart: { x: 22, y: 84, w: 222, h: 176 },
+  cabinet: { x: 22, y: 272, w: 222, h: 214 },
+  keypadGrid: { x: 120, y: 372, cell: 34, gap: 5 },
   door: { x: 562, y: 164, w: 128, h: 322 },
   glass: { x: 702, y: 92, w: 300, h: 394 },
-  yourDial: { x: 416, y: 398, r: 42 },
-  herDial: { x: 752, y: 382, r: 36 },
-  wallBox: { x: 922, y: 282, w: 68, h: 88 },
+  yourDial: { x: 430, y: 392, r: 52 },
+  herDial: { x: 758, y: 378, r: 46 },
+  wallBox: { x: 904, y: 282, w: 86, h: 76 },
   hatch: { x: 716, y: 450, w: 128, h: 34 },
   telescope: { x: 322, y: 330, w: 120, h: 156 },
   crankWheel: { x: 330, y: 444, r: 24 },
-  cards: { x: 22, y: 530, w: 318, h: 60, gap: 13 },
-  message: { x: 22, y: 494, w: 980, h: 30 },
+  cards: { x: 22, y: 526, w: 318, h: 64, gap: 13 },
+  message: { x: 22, y: 492, w: 980, h: 28 },
 };
 
 function rr(ctx, x, y, w, h, r) {
@@ -29,11 +29,11 @@ function rr(ctx, x, y, w, h, r) {
 }
 
 function chip(ctx, x, y, text, fill) {
-  ctx.font = 'bold 15px Verdana, sans-serif';
-  const w = ctx.measureText(text).width + 22;
-  ctx.fillStyle = fill; rr(ctx, x, y, w, 26, 13); ctx.fill();
+  ctx.font = 'bold 17px Verdana, sans-serif';
+  const w = ctx.measureText(text).width + 26;
+  ctx.fillStyle = fill; rr(ctx, x, y, w, 30, 15); ctx.fill();
   ctx.fillStyle = '#141a2b'; ctx.textAlign = 'center';
-  ctx.fillText(text, x + w / 2, y + 18);
+  ctx.fillText(text, x + w / 2, y + 21);
   return w;
 }
 
@@ -55,7 +55,6 @@ function drawObservatory(ctx, s, t, view) {
   drawTelescope(ctx, s, t);
   drawDoor(ctx, s, t, view);
   drawGlassWall(ctx, s, t);
-  drawTwinDials(ctx, s, t, LAYOUT);
 
   // the people, acting their stage
   const pose = dawn ? 'out' : s.stage === 'door' ? 'key'
@@ -64,10 +63,11 @@ function drawObservatory(ctx, s, t, view) {
   const herPose = dawn ? 'in' : s.stage === 'door' ? 'key'
     : s.stage === 'rim' ? 'box' : s.stage === 'dial' ? 'dial' : s.revealed ? 'corner' : 'wave';
   drawPartner(ctx, dawn ? 716 : 862, 488, t, herPose);
+  drawTwinDials(ctx, s, t, LAYOUT);
 
   drawLockBrackets(ctx, s);
   drawHeadline(ctx, s, dawn, sealed);
-  drawMessageRibbon(ctx, s);
+  drawChainFooter(ctx, s, view);
   drawDecisionCards(ctx, s, LAYOUT);
   drawInventoryBand(ctx, s);
 
@@ -96,8 +96,8 @@ function drawObservatory(ctx, s, t, view) {
 function drawLockBrackets(ctx, s) {
   ctx.strokeStyle = '#ffb02e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
   const boxes = [
-    { x: 16, y: 298, w: 234, h: 194 },
-    { x: 366, y: 344, w: 100, h: 122 },
+    { x: 16, y: 266, w: 234, h: 226 },
+    { x: 368, y: 330, w: 124, h: 140 },
     { x: 548, y: 150, w: 156, h: 342 },
   ];
   for (const b of boxes) {
@@ -156,16 +156,14 @@ function drawDomeAndComet(ctx, s, t, dawn, sealed) {
     for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 48, -27); ctx.lineTo(i * 48, 27); ctx.stroke(); }
   }
   ctx.restore();
-  ctx.fillStyle = dawn ? '#5a4632' : '#cfe0ff';
-  ctx.font = 'bold 14px Verdana, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(sealed ? 'SLIT SEALED' : 'COMET SLIT', 348, 74);
   // rim plaque: covered until the dome turns, then 5-2-8 in plain sight
-  const px = 532, py = 74;
+  const px = 360, py = 68;
   ctx.fillStyle = s.domeTurned ? '#f2c14e' : '#3a4566';
-  rr(ctx, px, py, 150, 40, 8); ctx.fill();
-  ctx.strokeStyle = '#141a2b'; ctx.lineWidth = 3; rr(ctx, px, py, 150, 40, 8); ctx.stroke();
-  ctx.fillStyle = '#141a2b'; ctx.font = 'bold 24px Verdana, sans-serif';
-  ctx.fillText(s.domeTurned ? `RIM ${RIM_CODE.join('-')}` : 'RIM ▓-▓-▓', px + 75, py + 29);
+  rr(ctx, px, py, 176, 46, 9); ctx.fill();
+  ctx.strokeStyle = '#141a2b'; ctx.lineWidth = 3; rr(ctx, px, py, 176, 46, 9); ctx.stroke();
+  ctx.fillStyle = s.domeTurned ? '#141a2b' : '#aebadd';
+  ctx.font = 'bold 28px Verdana, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(s.domeTurned ? `RIM ${RIM_CODE.join('-')}` : 'RIM ?-?-?', px + 88, py + 33);
 }
 
 function drawFloor(ctx, dawn) {
@@ -191,36 +189,33 @@ function drawChart(ctx, s, t) {
   paper.addColorStop(0, '#f7ead0'); paper.addColorStop(1, '#e3cd9e');
   ctx.fillStyle = paper; rr(ctx, x, y, w, h, 8); ctx.fill();
   ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 4; rr(ctx, x, y, w, h, 8); ctx.stroke();
-  ctx.fillStyle = '#5a3d16'; ctx.font = 'bold 21px Georgia, serif'; ctx.textAlign = 'center';
-  ctx.fillText('TORN STAR CHART', x + w / 2, y + 30);
-  ctx.font = 'bold 14px Verdana, sans-serif'; ctx.fillStyle = '#8a5a1e';
-  ctx.fillText('clue in plain sight', x + w / 2, y + 50);
+  ctx.fillStyle = '#5a3d16'; ctx.font = 'bold 25px Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillText('TORN CHART', x + w / 2, y + 34);
   // constellation thread through the three stars
   ctx.strokeStyle = '#b03a2e'; ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
-  ctx.beginPath(); ctx.moveTo(x + 52, y + 96); ctx.lineTo(x + 116, y + 128); ctx.lineTo(x + 178, y + 92); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 52, y + 82); ctx.lineTo(x + 116, y + 112); ctx.lineTo(x + 178, y + 80); ctx.stroke();
   ctx.setLineDash([]);
   const pulse = 1 + Math.sin(t * 3) * 0.06;
-  drawStar(ctx, x + 52, y + 96, 29 * pulse, '#d98a1f');
-  drawStar(ctx, x + 116, y + 128, 21 * pulse, '#c46a12');
-  if (s.revealed) drawStar(ctx, x + 178, y + 92, 28 * pulse, '#e8a020');
+  drawStar(ctx, x + 52, y + 82, 30 * pulse, '#d98a1f');
+  drawStar(ctx, x + 116, y + 112, 21 * pulse, '#c46a12');
+  if (s.revealed) drawStar(ctx, x + 178, y + 80, 29 * pulse, '#e8a020');
   else {
     // torn hole where the third star was
     ctx.fillStyle = '#2a3352';
     ctx.beginPath();
-    ctx.moveTo(x + 148, y + 62); ctx.lineTo(x + w - 4, y + 58); ctx.lineTo(x + w - 4, y + 122);
-    ctx.lineTo(x + 184, y + 108); ctx.lineTo(x + 170, y + 126); ctx.lineTo(x + 156, y + 96);
+    ctx.moveTo(x + 148, y + 50); ctx.lineTo(x + w - 4, y + 46); ctx.lineTo(x + w - 4, y + 110);
+    ctx.lineTo(x + 184, y + 96); ctx.lineTo(x + 170, y + 114); ctx.lineTo(x + 156, y + 84);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 2; ctx.stroke();
   }
-  ctx.fillStyle = '#5a3d16'; ctx.font = 'bold 30px Georgia, serif';
-  ctx.fillText('3', x + 52, y + 148);
-  ctx.fillText('1', x + 116, y + 172);
+  ctx.fillStyle = '#5a3d16'; ctx.font = 'bold 34px Georgia, serif';
+  ctx.fillText('3', x + 52, y + 138);
+  ctx.fillText('1', x + 116, y + 144);
   ctx.fillStyle = s.revealed ? '#b03a2e' : '#8a8a8a';
-  ctx.font = 'bold 38px Georgia, serif';
-  ctx.fillText(s.revealed ? '4' : '?', x + 178, y + 150);
-  ctx.fillStyle = '#7c2d12'; ctx.font = 'bold 17px Verdana, sans-serif';
-  ctx.font = 'bold 16px Verdana, sans-serif';
-  ctx.fillText('LARGEST → SMALLEST', x + w / 2, y + h - 14);
+  ctx.font = 'bold 42px Georgia, serif';
+  ctx.fillText(s.revealed ? '4' : '?', x + 178, y + 138);
+  ctx.fillStyle = '#7c2d12'; ctx.font = 'bold 18px Verdana, sans-serif';
+  ctx.fillText('LARGEST → SMALLEST', x + w / 2, y + h - 12);
 }
 
 function drawCabinet(ctx, s, t) {
@@ -233,29 +228,29 @@ function drawCabinet(ctx, s, t) {
   chip(ctx, x + 12, y + 10, s.cabinetOpen ? '1 CABINET OPEN ✓' : `1 KEYPAD ${s.entry.length}/3`, '#f2c14e');
   if (s.cabinetOpen) {
     // open door swung left, key + crank on hooks inside
-    ctx.fillStyle = '#141d33'; rr(ctx, x + 16, y + 48, w - 32, h - 64, 8); ctx.fill();
-    ctx.fillStyle = '#f7ead0'; ctx.font = 'bold 15px Verdana, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('INSIDE KEY ✓   CRANK ✓', x + w / 2, y + 76);
+    ctx.fillStyle = '#141d33'; rr(ctx, x + 16, y + 52, w - 32, h - 68, 8); ctx.fill();
+    ctx.fillStyle = '#f7ead0'; ctx.font = 'bold 19px Verdana, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('INSIDE KEY ✓', x + w / 2, y + 88);
+    ctx.fillText('CRANK ✓', x + w / 2, y + 118);
     ctx.strokeStyle = '#ffd66e'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(x + 66, y + 112, 16, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + 82, y + 112); ctx.lineTo(x + 118, y + 112); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + 106, y + 112); ctx.lineTo(x + 106, y + 126); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 62, y + 158, 18, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 80, y + 158); ctx.lineTo(x + 118, y + 158); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 106, y + 158); ctx.lineTo(x + 106, y + 174); ctx.stroke();
     ctx.strokeStyle = '#c8d4ea'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(x + 162, y + 112, 20, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + 162, y + 92); ctx.lineTo(x + 162, y + 132); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + 142, y + 112); ctx.lineTo(x + 182, y + 112); ctx.stroke();
-    ctx.fillStyle = '#9fd8ff'; ctx.font = 'bold 14px Verdana, sans-serif';
-    ctx.fillText('taken — see inventory', x + w / 2, y + h - 18);
-    return;
+    ctx.beginPath(); ctx.arc(x + 164, y + 158, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 164, y + 136); ctx.lineTo(x + 164, y + 180); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 142, y + 158); ctx.lineTo(x + 186, y + 158); ctx.stroke();
+return;
   }
   // display
-  ctx.fillStyle = '#0d2b1e'; rr(ctx, x + 16, y + 46, 88, 40, 6); ctx.fill();
-  ctx.strokeStyle = '#3fae7a'; ctx.lineWidth = 2; rr(ctx, x + 16, y + 46, 88, 40, 6); ctx.stroke();
-  ctx.fillStyle = '#7dffb0'; ctx.font = 'bold 30px Verdana, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(s.entry.padEnd(3, '_').split('').join(' '), x + 60, y + 77);
-  ctx.fillStyle = '#cfe0ff'; ctx.font = 'bold 13px Verdana, sans-serif';
-  ctx.fillText('wrong:', x + 60, y + 106);
-  ctx.fillText('-0:30 alarm', x + 60, y + 124);
+  ctx.fillStyle = '#0d2b1e'; rr(ctx, x + 14, y + 52, 92, 48, 7); ctx.fill();
+  ctx.strokeStyle = '#3fae7a'; ctx.lineWidth = 2; rr(ctx, x + 14, y + 52, 92, 48, 7); ctx.stroke();
+  ctx.fillStyle = '#7dffb0'; ctx.font = 'bold 34px Verdana, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(s.entry.padEnd(3, '–').split('').join(' '), x + 60, y + 88);
+  ctx.fillStyle = '#ff8a7a'; ctx.font = 'bold 19px Verdana, sans-serif';
+  ctx.fillText('WRONG', x + 60, y + 134);
+  ctx.font = 'bold 26px Verdana, sans-serif';
+  ctx.fillText('-0:30', x + 60, y + 166);
   // keypad grid 1..9, clickable
   const g = LAYOUT.keypadGrid;
   for (let n = 1; n <= 9; n++) {
@@ -266,11 +261,11 @@ function drawCabinet(ctx, s, t) {
     rr(ctx, bx, by, g.cell, g.cell, 7); ctx.fill();
     ctx.strokeStyle = '#8fa5cc'; ctx.lineWidth = 2; rr(ctx, bx, by, g.cell, g.cell, 7); ctx.stroke();
     ctx.fillStyle = hot ? '#141a2b' : '#e8eefc';
-    ctx.font = 'bold 19px Verdana, sans-serif';
-    ctx.fillText(String(n), bx + g.cell / 2, by + 24);
+    ctx.font = 'bold 23px Verdana, sans-serif';
+    ctx.fillText(String(n), bx + g.cell / 2, by + 26);
   }
-  ctx.fillStyle = '#ffd66e'; ctx.font = 'bold 13px Verdana, sans-serif';
-  ctx.fillText('digits+Enter', x + 60, y + h - 14);
+  ctx.fillStyle = '#ffd66e'; ctx.font = 'bold 17px Verdana, sans-serif';
+  ctx.fillText('ENTER', x + 60, y + h - 16);
 }
 
 function drawTelescope(ctx, s, t) {
@@ -294,10 +289,10 @@ function drawTelescope(ctx, s, t) {
   for (const bx of [10, 80, 150]) ctx.fillRect(bx, -21, 9, 42);
   ctx.restore();
   // AZ plaque on the mount — the dial answer, in plain sight
-  ctx.fillStyle = '#f7ead0'; rr(ctx, mx - 58, my - 66, 116, 42, 8); ctx.fill();
-  ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 3; rr(ctx, mx - 58, my - 66, 116, 42, 8); ctx.stroke();
-  ctx.fillStyle = '#7c2d12'; ctx.font = 'bold 28px Verdana, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(`AZ ${TELESCOPE_AZ}`, mx, my - 36);
+  ctx.fillStyle = '#f7ead0'; rr(ctx, mx - 64, my - 72, 128, 48, 9); ctx.fill();
+  ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 3; rr(ctx, mx - 64, my - 72, 128, 48, 9); ctx.stroke();
+  ctx.fillStyle = '#7c2d12'; ctx.font = 'bold 34px Verdana, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`AZ ${TELESCOPE_AZ}`, mx, my - 38);
   // dynamo crank wheel once the handle is yours
   if (s.hasCrank) {
     const c = LAYOUT.crankWheel;
@@ -309,11 +304,7 @@ function drawTelescope(ctx, s, t) {
     ctx.lineTo(c.x + Math.cos(a) * c.r, c.y + Math.sin(a) * c.r); ctx.stroke();
     ctx.fillStyle = '#f2c14e';
     ctx.beginPath(); ctx.arc(c.x + Math.cos(a) * c.r, c.y + Math.sin(a) * c.r, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.font = 'bold 12px Verdana, sans-serif'; ctx.fillText('CRANK', c.x, c.y - c.r - 8);
   }
-  // books + charts on the floor by the mount
-  ctx.fillStyle = '#7c2d12'; ctx.fillRect(262, 470, 52, 13);
-  ctx.fillStyle = '#1f6f68'; ctx.fillRect(268, 457, 44, 13);
 
 }
 
@@ -360,25 +351,21 @@ function drawDoor(ctx, s, t, view) {
   }
   chip(ctx, x - 26, y - 36, open ? '3 DOOR OPEN ✓' : `3 TWO-KEY ${(s.hasInsideKey?1:0)+(s.hasOutsideKey?1:0)}/2`, '#ffffff');
   // two keyholes, two sides: yours inside (left), hers outside (right)
-  drawKeyhole(ctx, x + 34, y + 196, s.hasInsideKey, 'INSIDE\nKEY', '#f2c14e');
-  drawKeyhole(ctx, x + w - 34, y + 196, s.hasOutsideKey, 'HER\nKEY', '#7dffb0');
-  ctx.fillStyle = '#e8e3d3'; ctx.font = 'bold 13px Verdana, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(open ? 'both turned together' : '2 keys · 2 sides · 1 flash', x + w / 2, y + h - 16);
+  drawKeyhole(ctx, x + 34, y + 210, s.hasInsideKey, '#f2c14e');
+  drawKeyhole(ctx, x + w - 34, y + 210, s.hasOutsideKey, '#7dffb0');
   if (view.hover === 'door' && !open) {
     ctx.strokeStyle = '#ffd66e'; ctx.lineWidth = 3; rr(ctx, x - 14, y - 14, w + 28, h + 14, 14); ctx.stroke();
   }
 }
 
-function drawKeyhole(ctx, x, y, have, label, color) {
-  ctx.fillStyle = '#1c2433'; ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.stroke();
+function drawKeyhole(ctx, x, y, have, color) {
+  ctx.fillStyle = '#1c2433'; ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = have ? color : '#5a657f';
-  ctx.beginPath(); ctx.arc(x, y - 5, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.lineTo(x + 8, y + 15); ctx.lineTo(x - 8, y + 15);
+  ctx.beginPath(); ctx.arc(x, y - 7, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.lineTo(x + 10, y + 19); ctx.lineTo(x - 10, y + 19);
   ctx.closePath(); ctx.fill();
-  ctx.font = 'bold 12px Verdana, sans-serif'; ctx.textAlign = 'center';
-  label.split('\n').forEach((line, i) => ctx.fillText(line, x, y + 44 + i * 15));
-  if (have) { ctx.font = 'bold 16px Verdana, sans-serif'; ctx.fillText('✓', x + 22, y - 16); }
+  if (have) { ctx.font = 'bold 22px Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✓', x + 28, y - 20); }
 }
 
 function drawGlassWall(ctx, s, t) {
@@ -396,24 +383,22 @@ function drawGlassWall(ctx, s, t) {
   ctx.beginPath();
   ctx.moveTo(x + 210, y + h); ctx.lineTo(x + 290, y + 60); ctx.lineTo(x + w, y + 60); ctx.lineTo(x + 248, y + h);
   ctx.closePath(); ctx.fill();
-  chip(ctx, x + 14, y + 10, 'MARA — OUTSIDE THE GLASS', '#bfe3ff');
+  chip(ctx, x + 14, y + 10, 'MARA · OUTSIDE', '#bfe3ff');
   // her wall box: opens on 5-2-8, outside key inside
   const b = LAYOUT.wallBox;
   ctx.fillStyle = s.hasOutsideKey ? '#1f6f68' : '#33415f';
   rr(ctx, b.x, b.y, b.w, b.h, 8); ctx.fill();
   ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; rr(ctx, b.x, b.y, b.w, b.h, 8); ctx.stroke();
-  ctx.fillStyle = '#f7ead0'; ctx.font = 'bold 13px Verdana, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('WALL', b.x + b.w / 2, b.y + 22);
-  ctx.fillText('BOX', b.x + b.w / 2, b.y + 39);
-  ctx.font = 'bold 17px Verdana, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 24px Verdana, sans-serif';
   ctx.fillStyle = s.hasOutsideKey ? '#7dffb0' : '#ffd66e';
-  ctx.fillText(s.hasOutsideKey ? 'OPEN ✓' : `${s.rimSent}/3`, b.x + b.w / 2, b.y + 66);
+  ctx.fillText(s.hasOutsideKey ? 'BOX ✓' : `BOX ${s.rimSent}/3`, b.x + b.w / 2, b.y + 48);
   // hatch tray at the glass foot: where the outside key slides through
   const ht = LAYOUT.hatch;
   ctx.fillStyle = '#26314d'; rr(ctx, ht.x, ht.y, ht.w, ht.h, 7); ctx.fill();
   ctx.strokeStyle = '#c8a24e'; ctx.lineWidth = 3; rr(ctx, ht.x, ht.y, ht.w, ht.h, 7); ctx.stroke();
-  ctx.fillStyle = '#cfe0ff'; ctx.font = 'bold 13px Verdana, sans-serif';
-  ctx.fillText(s.hasOutsideKey ? 'HATCH: KEY ✓' : 'HATCH TRAY', ht.x + ht.w / 2, ht.y + 24);
+  ctx.fillStyle = '#cfe0ff'; ctx.font = 'bold 16px Verdana, sans-serif';
+  ctx.fillText(s.hasOutsideKey ? 'HATCH ✓' : 'HATCH', ht.x + ht.w / 2, ht.y + 24);
   if (s.hasOutsideKey && s.stage === 'door') {
     ctx.strokeStyle = '#7dffb0'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.arc(ht.x + 26, ht.y + 19, 9, 0, Math.PI * 2); ctx.stroke();
@@ -423,28 +408,57 @@ function drawGlassWall(ctx, s, t) {
 
 function drawHeadline(ctx, s, dawn, sealed) {
   ctx.fillStyle = 'rgba(10,16,34,0.88)'; ctx.fillRect(0, 0, 1024, 62);
-  ctx.fillStyle = '#ffd66e'; ctx.font = 'bold 27px Georgia, serif'; ctx.textAlign = 'left';
-  ctx.fillText('SIGNAL HER. TURN BOTH KEYS TOGETHER.', 18, 40);
-  drawLampPips(ctx, s, 646, 16);
+  ctx.fillStyle = '#ffd66e'; ctx.font = 'bold 30px Georgia, serif'; ctx.textAlign = 'left';
+  ctx.fillText('SIGNAL HER. TURN BOTH KEYS.', 18, 42);
+  drawLampPips(ctx, s, 612, 8);
   // comet counter, giant, with the loss named under it
   const urgent = s.comet <= 120 && s.stage !== 'won';
   ctx.fillStyle = urgent ? '#5c1710' : '#26314d';
-  rr(ctx, 792, 6, 214, 52, 10); ctx.fill();
+  rr(ctx, 776, 4, 238, 56, 10); ctx.fill();
   ctx.strokeStyle = urgent ? '#ff5a4e' : '#c8a24e'; ctx.lineWidth = 3;
-  rr(ctx, 792, 6, 214, 52, 10); ctx.stroke();
+  rr(ctx, 776, 4, 238, 56, 10); ctx.stroke();
   ctx.fillStyle = urgent ? '#ffb0a6' : '#ffffff';
-  ctx.font = 'bold 30px Verdana, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(`COMET ${formatComet(s.comet)}`, 899, 36);
-  ctx.font = 'bold 12px Verdana, sans-serif'; ctx.fillStyle = '#ffd66e';
-  ctx.fillText(dawn ? 'you beat it — dawn' : sealed ? 'it crossed — sealed' : 'or the dome seals', 899, 53);
+  ctx.font = 'bold 33px Verdana, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`COMET ${formatComet(s.comet)}`, 895, 40);
+  ctx.font = 'bold 13px Verdana, sans-serif'; ctx.fillStyle = '#ffd66e';
+  ctx.fillText(dawn ? 'DAWN — YOU BEAT IT' : sealed ? 'SEALED' : 'DOME SEALS AT 0:00', 895, 56);
 }
 
-function drawMessageRibbon(ctx, s) {
+// One-line chain footer: the whole route, current step lit, done steps
+// ticked. A fresh feedback message takes the line for a few seconds
+// (view.chain false), then the chain returns — never both at once.
+function drawChainFooter(ctx, s, view) {
   const m = LAYOUT.message;
   ctx.fillStyle = 'rgba(10,16,34,0.92)'; rr(ctx, m.x, m.y, m.w, m.h, 8); ctx.fill();
   ctx.strokeStyle = '#4a5a7d'; ctx.lineWidth = 2; rr(ctx, m.x, m.y, m.w, m.h, 8); ctx.stroke();
-  ctx.fillStyle = '#f4e6c4'; ctx.font = 'bold 16px Verdana, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(s.message, m.x + 14, m.y + 21);
+  ctx.textAlign = 'left';
+  if (!view.chain) {
+    ctx.fillStyle = '#f4e6c4'; ctx.font = 'bold 17px Verdana, sans-serif';
+    ctx.fillText(s.message, m.x + 16, m.y + 20);
+    return;
+  }
+  const steps = [
+    ['CHART 4-3-1', s.cabinetOpen, s.stage === 'chart'],
+    ['KEY+CRANK', s.hasInsideKey, false],
+    ['DIALS AZ 7', s.domeTurned, s.stage === 'dial'],
+    ['RIM 5-2-8', s.hasOutsideKey, s.stage === 'rim'],
+    ['HER KEY', s.hasOutsideKey, false],
+    ['BOTH KEYS', s.stage === 'won', s.stage === 'door'],
+  ];
+  ctx.font = 'bold 18px Verdana, sans-serif';
+  let x = m.x + 16;
+  ctx.fillStyle = '#9fc6dd'; ctx.fillText('CHAIN', x, m.y + 20);
+  x += ctx.measureText('CHAIN').width + 18;
+  steps.forEach(([label, done, now], i) => {
+    const text = (done ? '✓ ' : '') + label;
+    ctx.fillStyle = now ? '#ffd66e' : done ? '#7dffb0' : '#8a94ad';
+    ctx.fillText(text, x, m.y + 20);
+    x += ctx.measureText(text).width;
+    if (i < steps.length - 1) {
+      ctx.fillStyle = '#4a5a7d'; ctx.fillText(' → ', x, m.y + 20);
+      x += ctx.measureText(' → ').width;
+    }
+  });
 }
 
 function drawGradeBanner(ctx, s) {

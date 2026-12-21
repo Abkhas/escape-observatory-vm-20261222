@@ -256,13 +256,13 @@ function tickObservatory(s, dt) {
 
 function inventoryOf(s) {
   const items = [
-    { icon: 'lamp', label: `SIGNAL LAMP x${s.lamp}`, held: true },
-    { icon: 'chalk', label: 'CHALK (H)', held: true },
+    { icon: 'lamp', label: `LAMP x${s.lamp}`, held: true },
+    { icon: 'chalk', label: 'CHALK', held: true },
     { icon: 'watch', label: `COMET ${formatComet(s.comet)}`, held: true },
   ];
-  if (s.hasCorner) items.push({ icon: 'corner', label: 'CORNER star4', held: true });
+  if (s.hasCorner) items.push({ icon: 'corner', label: 'CORNER ★4', held: true });
   if (s.hasInsideKey) items.push({ icon: 'key-in', label: 'INSIDE KEY', held: true });
-  if (s.hasCrank) items.push({ icon: 'crank', label: 'CRANK HANDLE', held: true });
+  if (s.hasCrank) items.push({ icon: 'crank', label: 'CRANK', held: true });
   if (s.hasOutsideKey) items.push({ icon: 'key-out', label: 'OUTSIDE KEY', held: true });
   return items;
 }
